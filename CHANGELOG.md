@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.11.1](https://github.com/patchloom/patchloom-vscode/compare/patchloom-v0.11.0...patchloom-v0.11.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* drop the unused realpath seed in normalizeRealFilePath ([#343](https://github.com/patchloom/patchloom-vscode/issues/343)) ([b97b5f8](https://github.com/patchloom/patchloom-vscode/commit/b97b5f81e135e693445884cd56f22568138a11c0))
+* kill the Windows cmd.exe shim process tree ([#344](https://github.com/patchloom/patchloom-vscode/issues/344)) ([06bf562](https://github.com/patchloom/patchloom-vscode/commit/06bf562e823f32b28664e5fd297cb058fb7b91a2))
+* map Quick Action hints from the suggested operation only ([#341](https://github.com/patchloom/patchloom-vscode/issues/341)) ([d1272d7](https://github.com/patchloom/patchloom-vscode/commit/d1272d7469cc4ace65091770f764836b53f38bf7))
+
 ## [0.11.0](https://github.com/patchloom/patchloom-vscode/compare/patchloom-v0.10.0...patchloom-v0.11.0) (2026-11-28)
 
 
