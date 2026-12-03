@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import type * as VSCode from "vscode";
-import { patchloomLaunch } from "../binary/launch.js";
+import { armPatchloomKillTimer, patchloomLaunch } from "../binary/launch.js";
 import { ensurePatchloomReadyOrNotify } from "../binary/patchloom.js";
 import { formatCliOutput, mergePatchloomEnv, PATCHLOOM_CLI_TIMEOUT_MS } from "../util.js";
 import {
@@ -344,15 +344,16 @@ function executePatchloomWithStdin(
       });
       return;
     }
+    let disarm = () => {};
     const child = execFile(launch.file, launch.args, {
       cwd,
       env,
-      timeout: PATCHLOOM_CLI_TIMEOUT_MS,
       maxBuffer: 8 * 1024 * 1024,
       windowsHide: true,
       shell: launch.shell,
       windowsVerbatimArguments: launch.windowsVerbatimArguments
     }, (error, stdout, stderr) => {
+      disarm();
       if (error) {
         resolve({
           exitCode: typeof error.code === "number" ? error.code : 1,
@@ -364,6 +365,7 @@ function executePatchloomWithStdin(
       }
     });
 
+    disarm = armPatchloomKillTimer(child, launch, PATCHLOOM_CLI_TIMEOUT_MS);
     if (child.stdin) {
       child.stdin.write(stdin);
       child.stdin.end();

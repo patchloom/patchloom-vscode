@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { patchloomLaunch } from "../binary/launch.js";
+import { killPatchloomChild, patchloomLaunch } from "../binary/launch.js";
 import { ensurePatchloomReadyOrNotify } from "../binary/patchloom.js";
 import { getPatchloomLog, getPatchloomRuntimeConfig, logCliCommand } from "../logging/outputChannel.js";
 import { inspectMcpTargets, readMcpConfigText, readPatchloomMcpCommand } from "../mcp/config.js";
@@ -123,7 +123,6 @@ async function spawnMcpServer(binaryPath: string, cwd?: string): Promise<VerifyM
     const child = spawn(launch.file, launch.args, {
       cwd,
       stdio: ["pipe", "pipe", "pipe"],
-      timeout: 10_000,
       windowsHide: true,
       shell: launch.shell,
       windowsVerbatimArguments: launch.windowsVerbatimArguments,
@@ -139,7 +138,7 @@ async function spawnMcpServer(binaryPath: string, cwd?: string): Promise<VerifyM
         return;
       }
       resolved = true;
-      child.kill();
+      killPatchloomChild(child, launch);
       resolve(result);
     };
 

@@ -1,8 +1,5 @@
-import { execFile, type ExecFileOptions } from "node:child_process";
+import { execFile, spawn, type ChildProcess, type ExecFileOptions } from "node:child_process";
 import * as path from "node:path";
-import { promisify } from "node:util";
-
-const execFileAsync = promisify(execFile);
 
 export interface PatchloomLaunchPlan {
   readonly file: string;
@@ -46,22 +43,81 @@ export function patchloomLaunch(
   };
 }
 
-export async function execPatchloomFile(
+/**
+ * Stop a Patchloom child. Windows `cmd.exe /c` shims do not die with their
+ * grandchild when only `cmd.exe` is killed, so that path uses `taskkill /T`.
+ */
+export function killPatchloomChild(
+  child: ChildProcess,
+  launch: PatchloomLaunchPlan,
+  spawnKill: typeof spawn = spawn
+): void {
+  if (process.platform === "win32" && isWindowsCmdExe(launch.file) && typeof child.pid === "number") {
+    const killer = spawnKill("taskkill.exe", ["/PID", String(child.pid), "/T", "/F"], {
+      windowsHide: true,
+      stdio: "ignore"
+    });
+    killer.unref();
+    killer.on("error", () => {
+      child.kill();
+    });
+    killer.on("exit", (code) => {
+      if (code !== 0) {
+        child.kill();
+      }
+    });
+    return;
+  }
+  child.kill();
+}
+
+export function armPatchloomKillTimer(
+  child: ChildProcess,
+  launch: PatchloomLaunchPlan,
+  timeoutMs: number | undefined
+): () => void {
+  if (timeoutMs === undefined || timeoutMs <= 0) {
+    return () => {};
+  }
+  const timer = setTimeout(() => {
+    killPatchloomChild(child, launch);
+  }, timeoutMs);
+  return () => {
+    clearTimeout(timer);
+  };
+}
+
+export function execPatchloomFile(
   binaryPath: string,
   args: readonly string[],
   options: ExecFileOptions
 ): Promise<{ stdout: string; stderr: string }> {
   const launch = patchloomLaunch(binaryPath, args);
-  const result = await execFileAsync(launch.file, launch.args, {
-    ...options,
-    encoding: "utf8",
-    shell: launch.shell,
-    windowsVerbatimArguments: launch.windowsVerbatimArguments
+  const { timeout: timeoutMs, ...execOptions } = options;
+  return new Promise((resolve, reject) => {
+    let disarm = () => {};
+    const child = execFile(launch.file, launch.args, {
+      ...execOptions,
+      encoding: "utf8",
+      shell: launch.shell,
+      windowsVerbatimArguments: launch.windowsVerbatimArguments
+    }, (error, stdout, stderr) => {
+      disarm();
+      if (error) {
+        reject(error);
+        return;
+      }
+      resolve({
+        stdout: typeof stdout === "string" ? stdout : "",
+        stderr: typeof stderr === "string" ? stderr : ""
+      });
+    });
+    disarm = armPatchloomKillTimer(child, launch, timeoutMs);
   });
-  return {
-    stdout: typeof result.stdout === "string" ? result.stdout : "",
-    stderr: typeof result.stderr === "string" ? result.stderr : ""
-  };
+}
+
+function isWindowsCmdExe(file: string): boolean {
+  return path.win32.basename(file).toLowerCase() === "cmd.exe";
 }
 
 function needsWindowsCommandProcessor(binaryPath: string, platform: NodeJS.Platform): boolean {
