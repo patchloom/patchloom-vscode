@@ -125,24 +125,42 @@ export function formatQuickActionCliOutput(result: {
     .replaceAll("(try doc.delete_where)", QUICK_ACTION_DELETE_WHERE_HINT);
 
   const raw = `${result.stderr}\n${result.stdout}`;
-  const suggestsUpdate = mentionsSuggestedCommand(raw, ["doc.update", "doc update"]);
-  const suggestsDelete = mentionsSuggestedCommand(raw, ["doc.delete_where", "doc delete-where"]);
-  const namesDeleteOp = raw.includes("doc.delete_where") || raw.includes("doc delete-where");
-  const mentionsSuggestedOp = raw.includes("suggested_op");
+  const suggestedOp = readSuggestedOp(result);
+  const suggestsUpdate =
+    mentionsSuggestedCommand(raw, ["doc.update", "doc update"]) ||
+    suggestedOp === "doc.update" ||
+    suggestedOp === "doc update";
+  const suggestsDelete =
+    mentionsSuggestedCommand(raw, ["doc.delete_where", "doc delete-where"]) ||
+    suggestedOp === "doc.delete_where" ||
+    suggestedOp === "doc delete-where";
 
-  if (
-    !formatted.includes(QUICK_ACTION_UPDATE_HINT) &&
-    (suggestsUpdate || (mentionsSuggestedOp && !namesDeleteOp))
-  ) {
+  if (!formatted.includes(QUICK_ACTION_UPDATE_HINT) && suggestsUpdate) {
     formatted = `${formatted} ${QUICK_ACTION_UPDATE_HINT}`;
   }
-  if (
-    !formatted.includes(QUICK_ACTION_DELETE_WHERE_HINT) &&
-    (suggestsDelete || (mentionsSuggestedOp && namesDeleteOp))
-  ) {
+  if (!formatted.includes(QUICK_ACTION_DELETE_WHERE_HINT) && suggestsDelete) {
     formatted = `${formatted} ${QUICK_ACTION_DELETE_WHERE_HINT}`;
   }
   return formatted;
+}
+
+/** CLI JSON `suggested_op`, not the name of the operation that failed. */
+function readSuggestedOp(result: { stdout: string; stderr: string }): string | undefined {
+  for (const stream of [result.stdout, result.stderr]) {
+    const trimmed = stream.trim();
+    if (!trimmed.startsWith("{")) {
+      continue;
+    }
+    try {
+      const parsed = JSON.parse(trimmed) as { suggested_op?: unknown };
+      if (typeof parsed.suggested_op === "string" && parsed.suggested_op.length > 0) {
+        return parsed.suggested_op;
+      }
+    } catch {
+      // Human text that starts with "{" is not an envelope.
+    }
+  }
+  return undefined;
 }
 
 function extractCliJsonError(stream: string): string | undefined {

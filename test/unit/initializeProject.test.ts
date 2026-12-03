@@ -425,6 +425,35 @@ test("formatQuickActionCliOutput maps human stderr doc.delete_where to the picke
   );
 });
 
+test("formatQuickActionCliOutput does not add the update hint for a different suggested_op", () => {
+  const stdout = JSON.stringify({
+    ok: false,
+    error: "selector is not valid for doc.set",
+    error_kind: "invalid_input",
+    suggested_op: "doc.merge",
+    applied: false
+  });
+  const formatted = formatQuickActionCliOutput({ exitCode: 1, stdout, stderr: "" });
+  assert.equal(formatted, formatCliOutput({ exitCode: 1, stdout, stderr: "" }));
+  assert.equal(formatted.includes("Update matching structured values"), false);
+});
+
+test("formatQuickActionCliOutput does not treat the failing delete op name as a suggestion", () => {
+  const stdout = JSON.stringify({
+    ok: false,
+    error: "doc.delete_where matched nothing for selector 'items[id=b]'",
+    error_kind: "no_matches",
+    suggested_op: "doc.update",
+    applied: false
+  });
+  const formatted = formatQuickActionCliOutput({ exitCode: 1, stdout, stderr: "" });
+  assert.equal(
+    formatted,
+    "no_matches: doc.delete_where matched nothing for selector 'items[id=b]' (try Quick Action \"Update matching structured values\" or CLI `doc update`)"
+  );
+  assert.equal(formatted.includes("Delete matching array items"), false);
+});
+
 test("formatQuickActionCliOutput does not suggest doc update when that operation matched nothing", () => {
   const stderr =
     "operation 1 (doc.update) failed: d.json: doc.update matched nothing for selector 'servers[port>8000]'";
