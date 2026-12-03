@@ -93,7 +93,7 @@ export function sameRealFilePath(left: string, right: string): boolean {
 
 function normalizeRealFilePath(value: string): string {
   const resolved = path.resolve(value);
-  let normalized = resolved;
+  let normalized: string;
   try {
     normalized = realpathSync(resolved);
   } catch {
