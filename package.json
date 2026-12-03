@@ -276,11 +276,15 @@
   },
   "overrides": {
     "brace-expansion": "5.0.12",
+    "cross-spawn": "7.1.2",
     "fast-uri": "3.1.8",
+    "glob": "14.0.7",
     "http-cache-semantics": "4.3.0",
     "js-yaml@4": "4.3.2",
-    "qs": "6.16.0",
+    "minimatch": "11.0.10",
+    "qs": "6.17.1",
     "secretlint": "13.0.7",
+    "tar": "8.1.0",
     "serialize-javascript": "7.1.4",
     "@azure/msal-node": "7.1.1",
     "mocha": {
