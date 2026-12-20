@@ -10,7 +10,7 @@ check() {
   shift
   set +e
   local out
-  out="$("$gate" "$@" 2>&1)"
+  out="$(bash "$gate" "$@" 2>&1)"
   local code=$?
   set -e
   if [[ "$code" != "$want" ]]; then
