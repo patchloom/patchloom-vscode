@@ -70,7 +70,7 @@ test/
     quickActions.test.ts Quick action command building, path containment, patch merge (112 tests)
     setupSummary.test.ts  Setup summary names skipped steps (1 test)
     statusRefresh.test.ts Status and MCP refresh order after input change (1 test)
-    verifyMcp.test.ts    MCP server verify and JSON-RPC response parsing (17 tests)
+    verifyMcp.test.ts    MCP server verify and JSON-RPC response parsing (18 tests)
   suite/
     index.ts             VS Code extension integration tests
     runExtensionTests.ts  Test runner using @vscode/test-electron
