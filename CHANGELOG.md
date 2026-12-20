@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/patchloom/patchloom-vscode/compare/patchloom-v0.11.1...patchloom-v0.12.0) (2026-12-20)
+
+
+### Features
+
+* align the extension with Patchloom CLI 0.40.0 ([#351](https://github.com/patchloom/patchloom-vscode/issues/351)) ([02084c7](https://github.com/patchloom/patchloom-vscode/commit/02084c73ad6b11b7d0186672696d913c8e83235e))
+
 ## [0.11.1](https://github.com/patchloom/patchloom-vscode/compare/patchloom-v0.11.0...patchloom-v0.11.1) (2026-12-03)
 
 
