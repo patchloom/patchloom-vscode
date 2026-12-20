@@ -69,7 +69,8 @@ import {
   retargetQuickAction,
   serializePatchloomArgs,
   withEndOfOptions,
-  withOption
+  withOption,
+  workspaceTargetStatMessage
 } from "../../src/commands/quickActions.js";
 import type { PatchloomLog } from "../../src/logging/outputChannel.js";
 
@@ -1309,4 +1310,17 @@ test("stageExternalPatchInWorkspace copies a workspace symlink to an outside pat
     await fs.rm(workspaceRoot, { recursive: true, force: true });
     await fs.rm(outsideRoot, { recursive: true, force: true });
   }
+});
+
+test("workspaceTargetStatMessage names a missing file and keeps other stat errors", () => {
+  assert.equal(
+    workspaceTargetStatMessage("src/a.ts", { code: "ENOENT" }),
+    "File not found: src/a.ts. Use Create a new file, or pick an existing file."
+  );
+  assert.equal(
+    workspaceTargetStatMessage("src/a.ts", { code: "ENOTDIR" }),
+    "File not found: src/a.ts. Use Create a new file, or pick an existing file."
+  );
+  const denied = Object.assign(new Error("EACCES: permission denied"), { code: "EACCES" });
+  assert.match(workspaceTargetStatMessage("src/a.ts", denied), /permission denied/);
 });

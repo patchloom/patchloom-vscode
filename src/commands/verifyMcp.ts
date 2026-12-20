@@ -6,6 +6,20 @@ import { inspectMcpTargets, readMcpConfigText, readPatchloomMcpCommand } from ".
 import { mergePatchloomEnv } from "../util.js";
 import { activeWorkspaceFolder } from "../workspace/readiness.js";
 
+/** Stop buffering a verify handshake after this many characters. */
+export const MCP_VERIFY_OUTPUT_CAP = 1024 * 1024;
+
+export function appendBounded(current: string, chunk: string, cap: number): string {
+  if (current.length >= cap) {
+    return current;
+  }
+  const room = cap - current.length;
+  if (chunk.length <= room) {
+    return current + chunk;
+  }
+  return current + chunk.slice(0, room);
+}
+
 export function selectVerifyMcpCommand(configuredCommand: string | undefined, fallbackBinary: string): string {
   const trimmed = configuredCommand?.trim() ?? "";
   return trimmed.length > 0 ? trimmed : fallbackBinary;
@@ -150,16 +164,30 @@ async function spawnMcpServer(binaryPath: string, cwd?: string): Promise<VerifyM
     }, 10_000);
 
     child.stdout.on("data", (chunk: Buffer) => {
-      stdout += chunk.toString();
+      if (resolved) {
+        return;
+      }
+      stdout = appendBounded(stdout, chunk.toString(), MCP_VERIFY_OUTPUT_CAP);
       const result = parseInitializeResponse(stdout);
       if (result) {
         clearTimeout(timer);
         finish(result);
+        return;
+      }
+      if (stdout.length >= MCP_VERIFY_OUTPUT_CAP) {
+        clearTimeout(timer);
+        finish({
+          ok: false,
+          message: "MCP server wrote more than 1 MB before a valid initialize response."
+        });
       }
     });
 
     child.stderr.on("data", (chunk: Buffer) => {
-      stderr += chunk.toString();
+      if (resolved) {
+        return;
+      }
+      stderr = appendBounded(stderr, chunk.toString(), MCP_VERIFY_OUTPUT_CAP);
     });
 
     child.on("error", (error) => {

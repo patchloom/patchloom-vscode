@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseInitializeResponse, preferredVerifyMcpCommand, selectVerifyMcpCommand, verifyMcpServer, verifyMcpWorkingDirectory } from "../../src/commands/verifyMcp.js";
+import { appendBounded, MCP_VERIFY_OUTPUT_CAP, parseInitializeResponse, preferredVerifyMcpCommand, selectVerifyMcpCommand, verifyMcpServer, verifyMcpWorkingDirectory } from "../../src/commands/verifyMcp.js";
 import { buildStatusDetails, statusNotificationSummary } from "../../src/status/details.js";
 
 test("selectVerifyMcpCommand prefers a configured command and otherwise the resolved CLI", () => {
@@ -76,6 +76,12 @@ test("parseInitializeResponse detects JSON-RPC error response", () => {
   assert.ok(result);
   assert.equal(result.ok, false);
   assert.match(result.message, /Invalid Request/);
+});
+
+test("appendBounded keeps the verify handshake inside 1 MB", () => {
+  assert.equal(appendBounded("ab", "cdef", 4), "abcd");
+  assert.equal(appendBounded("abcd", "ef", 4), "abcd");
+  assert.equal(MCP_VERIFY_OUTPUT_CAP, 1024 * 1024);
 });
 
 test("parseInitializeResponse returns undefined for empty string", () => {

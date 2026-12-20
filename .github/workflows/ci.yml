@@ -70,7 +70,9 @@ jobs:
 
       - name: Release merge guard
         shell: bash
-        run: bash scripts/guard-no-release-merge.test.sh
+        run: |
+          bash scripts/guard-no-release-merge.test.sh
+          bash scripts/ci-gate-results.test.sh
 
       - name: Setup Node.js
         uses: ./.github/actions/setup-node
@@ -226,8 +228,11 @@ jobs:
     # Final gate job (if: always()). This is the recommended pattern (see patchloom
     # and attune) so that individual matrix jobs can use the changes filter without
     # breaking required status checks or Scorecard parsing.
+    # A failed or cancelled changes job must fail this check. Skipped changes
+    # (merge queue, workflow_dispatch) and a successful docs-only filter stay green.
     if: always()
     needs:
+      - changes
       - unit-test
       - build
       - integration-test
@@ -235,13 +240,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: All CI jobs passed (or were correctly skipped for docs-only change)
-        run: |
-          results=("${{ needs.unit-test.result }}" "${{ needs.build.result }}" "${{ needs.integration-test.result }}" "${{ needs.release-please-check.result }}")
-          for r in "${results[@]}"; do
-            if [[ "$r" != "success" && "$r" != "skipped" ]]; then
-              echo "FAILED: dependency reported '$r'"
-              exit 1
-            fi
-          done
-          echo "CI gate passed."
+        shell: bash
+        run: >
+          bash scripts/ci-gate-results.sh
+          "${{ needs.changes.result }}"
+          "${{ needs.unit-test.result }}"
+          "${{ needs.build.result }}"
+          "${{ needs.integration-test.result }}"
+          "${{ needs.release-please-check.result }}"
