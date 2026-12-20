@@ -67,7 +67,7 @@ test/
     patchloomCli.test.ts Patchloom CLI integration with real binary + managed install e2e MCP (53 tests incl. e2e)
     previewExit.test.ts  Dry-run exit codes and apply only when the snapshot still matches (4 tests)
     propertyBased.test.ts  Property-based tests with fast-check (13 tests)
-    quickActions.test.ts Quick action command building, path containment, patch merge (112 tests)
+    quickActions.test.ts Quick action command building, path containment, patch merge (113 tests)
     setupSummary.test.ts  Setup summary names skipped steps (1 test)
     statusRefresh.test.ts Status and MCP refresh order after input change (1 test)
     verifyMcp.test.ts    MCP server verify and JSON-RPC response parsing (18 tests)

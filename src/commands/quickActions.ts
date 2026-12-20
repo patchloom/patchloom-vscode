@@ -2502,15 +2502,23 @@ function toWorkspaceFileTarget(folder: VSCode.WorkspaceFolder, absolutePath: str
   };
 }
 
+export function workspaceTargetStatMessage(relativePath: string, error: unknown): string {
+  const code = typeof error === "object" && error !== null && "code" in error
+    ? (error as { code?: unknown }).code
+    : undefined;
+  if (code === "ENOENT" || code === "ENOTDIR") {
+    return `File not found: ${relativePath}. Use Create a new file, or pick an existing file.`;
+  }
+  return formatError(error);
+}
+
 async function ensureWorkspaceFileReady(target: WorkspaceFileTarget): Promise<boolean> {
   const vscode = await import("vscode");
   let stat;
   try {
     stat = await fs.stat(target.absolutePath);
-  } catch {
-    await vscode.window.showWarningMessage(
-      `File not found: ${target.relativePath}. Use Create a new file, or pick an existing file.`
-    );
+  } catch (error) {
+    await vscode.window.showWarningMessage(workspaceTargetStatMessage(target.relativePath, error));
     return false;
   }
 
