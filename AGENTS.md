@@ -50,22 +50,27 @@ src/
   workspace/readiness.ts Workspace readiness: environment detection, folder selection
 test/
   unit/                  Unit tests (node:test, dependency-injected, no VS Code API)
-    batchApply.test.ts   Batch template and operation count parsing (29 tests)
-    binary.test.ts       Binary discovery, managed install, compatibility, workspace env (76 tests)
+    batchApply.test.ts   Batch template and operation count parsing (30 tests)
+    binary.test.ts       Binary discovery, managed install, compatibility, workspace env (78 tests)
     binaryDiscovery.test.ts  Real executable discovery on PATH (13 tests)
-    initializeProject.test.ts  Status display, agents file classification, formatError (73 tests)
-    managedLifecycle.test.ts   Managed install with real file I/O (28 tests)
-    mcpConfig.test.ts    MCP config with real temp directories (23 tests)
-    managedInstall.test.ts  Managed Update compares latest vs managed binary (10 tests)
-    mcpRegister.test.ts  Native MCP definition helper for binary path (6 tests)
-    statusRefresh.test.ts Status and MCP refresh order after input change (1 test)
-    outputChannel.test.ts Output channel logging wrapper (22 tests)
-    patchloomCli.test.ts Patchloom CLI integration with real binary + managed install e2e MCP (53 tests incl. e2e)
-    propertyBased.test.ts  Property-based tests with fast-check (13 tests)
-    quickActions.test.ts Quick action command building, path containment, patch merge (104 tests)
-    verifyMcp.test.ts    MCP server verify and JSON-RPC response parsing (15 tests)
+    contextKeys.test.ts  Status bar context keys when the bar is hidden (2 tests)
     downloadIntegration.test.ts  HTTP download, redirect, streaming SHA-256 (12 tests)
+    initializeProject.test.ts  Status display, agents file classification, formatError (78 tests)
+    launch.test.ts       Windows shim launch and process-tree kill (6 tests)
+    managedInstall.test.ts  Managed Update compares latest vs managed binary (10 tests)
+    managedLifecycle.test.ts   Managed install with real file I/O (28 tests)
+    managedUpdateFlow.test.ts  Update confirm runs before install (2 tests)
+    mcpConfig.test.ts    MCP config with real temp directories (26 tests)
+    mcpRegister.test.ts  Native MCP definition helper for binary path (8 tests)
+    outputChannel.test.ts Output channel logging wrapper (22 tests)
     packageEngines.test.ts   engines.node major meets installed vsce and ovsx floors (1 test)
+    patchloomCli.test.ts Patchloom CLI integration with real binary + managed install e2e MCP (53 tests incl. e2e)
+    previewExit.test.ts  Dry-run exit codes and apply only when the snapshot still matches (4 tests)
+    propertyBased.test.ts  Property-based tests with fast-check (13 tests)
+    quickActions.test.ts Quick action command building, path containment, patch merge (112 tests)
+    setupSummary.test.ts  Setup summary names skipped steps (1 test)
+    statusRefresh.test.ts Status and MCP refresh order after input change (1 test)
+    verifyMcp.test.ts    MCP server verify and JSON-RPC response parsing (17 tests)
   suite/
     index.ts             VS Code extension integration tests
     runExtensionTests.ts  Test runner using @vscode/test-electron
@@ -74,6 +79,8 @@ test/
 scripts/
   hide-test-vscode.sh   macOS: patch test VS Code to suppress window activation
   guard-no-release-merge.sh  Hard abort if agent tries to merge a release PR without approval
+  ci-gate-results.sh         Required ci check: changes failure is not a docs-only skip
+  ci-gate-results.test.sh    Result combinations for ci-gate-results.sh
   apply-release-notes.sh     Apply release-note-<semver> (or legacy RELEASE_NOTES.md) onto a GitHub Release
 .github/
   CODEOWNERS               Owner for all files
