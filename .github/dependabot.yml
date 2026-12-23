@@ -12,6 +12,10 @@ updates:
       # @types/vscode version <= declared engine). Update both together when
       # raising the minimum supported VS Code version.
       - dependency-name: "@types/vscode"
+      # 4.0.0 requires Node >=24.5. CI installs Node 22 from .nvmrc.
+      - dependency-name: "@vscode/test-electron"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: github-actions
     directory: /
