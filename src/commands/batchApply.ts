@@ -117,11 +117,9 @@ export function parseBatchApplyReport(stdout: string): BatchApplyReport | undefi
           continue;
         }
         const record = item as { path?: unknown; reason?: unknown };
-        if (typeof record.path !== "string" || record.path.length === 0) {
-          continue;
-        }
+        const path = typeof record.path === "string" && record.path.length > 0 ? record.path : "(no path)";
         refused.push({
-          path: record.path,
+          path,
           reason: typeof record.reason === "string" && record.reason.length > 0 ? record.reason : "refused"
         });
       }
