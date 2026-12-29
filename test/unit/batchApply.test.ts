@@ -253,6 +253,25 @@ test("formatBatchApplyCompletion does not warn when doc.delete removes a key", (
   assert.equal(completion.message, "Batch apply completed: 1 file(s) changed.");
 });
 
+test("formatBatchApplyCompletion names a same-file miss that stayed refused", () => {
+  const stdout = JSON.stringify({
+    ok: true,
+    status: "success",
+    applied: true,
+    files_changed: 1,
+    files_created: 0,
+    files_deleted: 0,
+    match_count: 1,
+    refused: [{ path: "one.txt", match_mode: "exact", reason: "no_matches" }]
+  });
+  const completion = formatBatchApplyCompletion(stdout, 2);
+  assert.equal(completion.warning, true);
+  assert.equal(
+    completion.message,
+    "Batch apply: 1 file(s) changed. 1 operation(s) were not applied: one.txt (no matches)."
+  );
+});
+
 test("formatBatchApplyCompletion warns when a same-file replace reports match_count 0", () => {
   const stdout = JSON.stringify({
     ok: true,
