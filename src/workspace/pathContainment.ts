@@ -13,7 +13,10 @@ function isResolvedPathInsideRoot(root: string, absolutePath: string): boolean {
     : (value: string) => value;
   const foldedRoot = fold(resolvedRoot);
   const target = fold(resolvedPath);
-  return target === foldedRoot || target.startsWith(`${foldedRoot}${path.sep}`);
+  // path.resolve("C:\\") and path.resolve("/") already end in a separator.
+  // Adding another one rejects every file in a drive-root workspace.
+  const prefix = foldedRoot.endsWith(path.sep) ? foldedRoot : `${foldedRoot}${path.sep}`;
+  return target === foldedRoot || target.startsWith(prefix);
 }
 
 export function isPathInsideWorkspace(workspaceRoot: string, absolutePath: string): boolean {

@@ -554,6 +554,17 @@ test("isPathInsideWorkspace is true only for paths under the workspace", () => {
   assert.equal(isPathInsideWorkspace("/workspace/demo", "/tmp/outside.patch"), false);
   assert.equal(isPathInsideWorkspace("/workspace/demo", "/workspace/demo/..changes.patch"), true);
   assert.equal(isPathInsideWorkspace("/workspace/demo", "/workspace/other/fix.patch"), false);
+  assert.equal(isPathInsideWorkspace("/workspace/demo", "/workspace/demo-evil/file.txt"), false);
+});
+
+test("isPathInsideWorkspace accepts a file when the workspace is the drive root", () => {
+  const root = path.parse(process.cwd()).root;
+  assert.equal(isPathInsideWorkspace(root, path.join(root, "src", "app.ts")), true);
+  assert.equal(isPathInsideWorkspace(root, root), true);
+  if (process.platform === "win32") {
+    const otherDrive = root.toLowerCase().startsWith("c:") ? "D:\\outside.txt" : "C:\\outside.txt";
+    assert.equal(isPathInsideWorkspace(root, otherDrive), false);
+  }
 });
 
 test("resolveWorkspaceRelativePath allows a filename that starts with ..", () => {
