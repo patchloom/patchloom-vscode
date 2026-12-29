@@ -1,4 +1,5 @@
 import { realpathSync } from "node:fs";
+import { mkdir, rm } from "node:fs/promises";
 import * as path from "node:path";
 
 function pathEscapesRoot(relativePath: string): boolean {
@@ -21,6 +22,19 @@ function isResolvedPathInsideRoot(root: string, absolutePath: string): boolean {
 
 export function isPathInsideWorkspace(workspaceRoot: string, absolutePath: string): boolean {
   return isResolvedPathInsideRoot(workspaceRoot, absolutePath);
+}
+
+/**
+ * Create a scratch directory and refuse it when a symlink in the path
+ * resolves outside the workspace. Removes the directory it just created
+ * before throwing.
+ */
+export async function mkdirInsideWorkspace(root: string, directory: string): Promise<void> {
+  await mkdir(directory, { recursive: true });
+  if (!isRealPathInsideWorkspace(root, directory)) {
+    await rm(directory, { recursive: true, force: true });
+    throw new Error(workspacePathError);
+  }
 }
 
 function isEnoent(error: unknown): boolean {

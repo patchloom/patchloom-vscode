@@ -15,6 +15,7 @@ import { formatCliOutput, formatError, formatQuickActionCliOutput, mergePatchloo
 import { activeWorkspaceFolder, describeWorkspaceEnvironment } from "../workspace/readiness.js";
 import {
   isRealPathInsideWorkspace,
+  mkdirInsideWorkspace,
   resolveWorkspaceRelativePath,
   sameRealFilePath
 } from "../workspace/pathContainment.js";
@@ -22,6 +23,7 @@ import { dryRunFollowUp, previewSnapshotStillCurrent } from "./previewExit.js";
 
 export {
   isPathInsideWorkspace,
+  mkdirInsideWorkspace,
   isRealPathInsideWorkspace,
   resolveWorkspaceRelativePath,
   sameRealFilePath
@@ -377,7 +379,7 @@ async function promptScratchText(
   const nonce = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const directory = path.join(workspaceRoot, ".patchloom", `qa-input-${nonce}`);
   const filePath = path.join(directory, "content.txt");
-  await fs.mkdir(directory, { recursive: true });
+  await mkdirInsideWorkspace(workspaceRoot, directory);
   await fs.writeFile(filePath, "", "utf8");
   try {
     const document = await vscode.workspace.openTextDocument(vscode.Uri.file(filePath));
@@ -452,7 +454,7 @@ async function pickSearchHit(
 async function stageClipboardPatch(workspaceRoot: string, text: string): Promise<StagedExternalPatch> {
   const nonce = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const directory = path.join(workspaceRoot, ".patchloom", `qa-patch-${nonce}`);
-  await fs.mkdir(directory, { recursive: true });
+  await mkdirInsideWorkspace(workspaceRoot, directory);
   const patchPath = path.join(directory, "clipboard.patch");
   try {
     await fs.writeFile(patchPath, text, "utf8");
