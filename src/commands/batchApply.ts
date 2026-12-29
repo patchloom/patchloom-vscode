@@ -149,6 +149,8 @@ export interface BatchApplyCompletion {
  * Exit 0 is not "every plan line was applied". CLI 0.37 keeps earlier writes
  * when another replace matches nothing (`refused` or `match_count: 0`) or
  * when `doc.delete` removes nothing (`mutations[].changed === false`).
+ * On CLI 0.41.1+, a miss in the same file as a write stays in `refused`
+ * with reason `no_matches`, and the matching edit stays.
  * A rename-only plan has `files_changed: 0` and `files_renamed: 1`.
  */
 export function formatBatchApplyCompletion(stdout: string, operationCount: number): BatchApplyCompletion {
