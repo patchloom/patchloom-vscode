@@ -1,5 +1,6 @@
 /**
  * Drop a shared status probe and refresh surfaces that cache the CLI path.
+ * Status and MCP start together so they join one `--version` probe.
  * Callers pass the concrete refresh functions so unit tests can assert order.
  */
 export async function refreshAfterPatchloomInputChange(
@@ -8,6 +9,8 @@ export async function refreshAfterPatchloomInputChange(
   refreshMcp: () => Promise<void>
 ): Promise<void> {
   clearInflight();
-  await refreshStatus();
-  await refreshMcp();
+  const status = refreshStatus();
+  const mcp = refreshMcp();
+  await status;
+  await mcp;
 }
