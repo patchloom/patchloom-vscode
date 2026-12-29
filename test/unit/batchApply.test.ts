@@ -8,7 +8,8 @@ import {
   formatBatchApplyCompletion,
   batchPlanMatchesDryRun,
   isEmptyBatchPlan,
-  parseBatchOperationCount
+  parseBatchOperationCount,
+  writePlanToStdin
 } from "../../src/commands/batchApply.js";
 
 function exampleLines(): string[] {
@@ -251,6 +252,28 @@ test("formatBatchApplyCompletion does not warn when doc.delete removes a key", (
   const completion = formatBatchApplyCompletion(stdout, 1);
   assert.equal(completion.warning, false);
   assert.equal(completion.message, "Batch apply completed: 1 file(s) changed.");
+});
+
+test("writePlanToStdin ignores a synchronous stdin error", () => {
+  const listeners: Array<(error: Error) => void> = [];
+  const stdin = {
+    on(event: "error", listener: (error: Error) => void): void {
+      if (event === "error") {
+        listeners.push(listener);
+      }
+    },
+    write(): void {
+      const error = new Error("write EPIPE");
+      if (listeners.length === 0) {
+        throw error;
+      }
+      for (const listener of listeners) {
+        listener(error);
+      }
+    },
+    end(): void {}
+  };
+  assert.doesNotThrow(() => writePlanToStdin(stdin, "replace a.txt \"old\" \"new\"\n"));
 });
 
 test("formatBatchApplyCompletion warns when a refusal has no path", () => {

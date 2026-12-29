@@ -366,10 +366,24 @@ function executePatchloomWithStdin(
     });
 
     disarm = armPatchloomKillTimer(child, launch, PATCHLOOM_CLI_TIMEOUT_MS);
-    if (child.stdin) {
-      child.stdin.write(stdin);
-      child.stdin.end();
-    }
+    writePlanToStdin(child.stdin, stdin);
   });
+}
+
+/** Send the plan on stdin. An EPIPE must not escape the command promise. */
+export function writePlanToStdin(
+  stdin: {
+    on(event: "error", listener: (error: Error) => void): void;
+    write(chunk: string): void;
+    end(): void;
+  } | null,
+  plan: string
+): void {
+  if (!stdin) {
+    return;
+  }
+  stdin.on("error", () => undefined);
+  stdin.write(plan);
+  stdin.end();
 }
 
