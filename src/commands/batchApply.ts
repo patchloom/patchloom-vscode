@@ -107,7 +107,9 @@ export function parseBatchApplyReport(stdout: string): BatchApplyReport | undefi
       refused?: unknown;
       mutations?: unknown;
     };
-    if (typeof parsed.files_changed !== "number") {
+    const refusedPresent = Array.isArray(parsed.refused) && parsed.refused.length > 0;
+    const mutationsPresent = Array.isArray(parsed.mutations) && parsed.mutations.length > 0;
+    if (typeof parsed.files_changed !== "number" && !refusedPresent && !mutationsPresent) {
       return undefined;
     }
     const refused: BatchRefusedOperation[] = [];
@@ -125,7 +127,7 @@ export function parseBatchApplyReport(stdout: string): BatchApplyReport | undefi
       }
     }
     return {
-      filesChanged: parsed.files_changed,
+      filesChanged: typeof parsed.files_changed === "number" ? parsed.files_changed : 0,
       filesCreated: typeof parsed.files_created === "number" ? parsed.files_created : 0,
       filesDeleted: typeof parsed.files_deleted === "number" ? parsed.files_deleted : 0,
       filesRenamed: typeof parsed.files_renamed === "number" ? parsed.files_renamed : 0,
@@ -210,11 +212,12 @@ function unchangedMutations(value: unknown): BatchUnchangedMutation[] {
       continue;
     }
     const record = item as { path?: unknown; op?: unknown; changed?: unknown };
-    if (record.changed !== false || typeof record.path !== "string" || record.path.length === 0) {
+    if (record.changed !== false) {
       continue;
     }
+    const path = typeof record.path === "string" && record.path.length > 0 ? record.path : "(no path)";
     unchanged.push({
-      path: record.path,
+      path,
       op: typeof record.op === "string" && record.op.length > 0 ? record.op : "operation"
     });
   }

@@ -290,6 +290,32 @@ test("formatBatchApplyCompletion warns when a refusal has no path", () => {
   );
 });
 
+test("formatBatchApplyCompletion warns when refused is present without files_changed", () => {
+  const stdout = JSON.stringify({
+    applied: false,
+    refused: [{ path: "only.txt", reason: "no_matches" }]
+  });
+  const completion = formatBatchApplyCompletion(stdout, 1);
+  assert.equal(completion.warning, true);
+  assert.equal(
+    completion.message,
+    "Batch apply: no files changed. 1 operation(s) were not applied: only.txt (no matches)."
+  );
+});
+
+test("formatBatchApplyCompletion warns when an unchanged mutation has no path", () => {
+  const stdout = JSON.stringify({
+    files_changed: 0,
+    mutations: [{ op: "doc.delete", changed: false, removed: 0 }]
+  });
+  const completion = formatBatchApplyCompletion(stdout, 1);
+  assert.equal(completion.warning, true);
+  assert.equal(
+    completion.message,
+    "Batch apply: no files changed. 1 operation(s) were not applied: (no path) (doc.delete changed nothing)."
+  );
+});
+
 test("formatBatchApplyCompletion names a same-file miss that stayed refused", () => {
   const stdout = JSON.stringify({
     ok: true,

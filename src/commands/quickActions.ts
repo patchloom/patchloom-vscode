@@ -2309,7 +2309,7 @@ async function buildPreviewDocument(
   const backupsBefore = await backupSessionNames(workspaceRoot);
 
   try {
-    await fs.mkdir(location.directory, { recursive: true });
+    await mkdirInsideWorkspace(workspaceRoot, location.directory);
     await fs.writeFile(location.filePath, originalContent, "utf8");
     const previewAction = retargetQuickAction(action, location.filePath);
     const result = await executePatchloom(binaryPath, { args: previewAction.args, apply: true }, cwd);
