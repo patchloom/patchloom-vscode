@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.13.0](https://github.com/patchloom/patchloom-vscode/compare/patchloom-v0.12.0...patchloom-v0.13.0) (2026-12-30)
+
+
+### Features
+
+* align the extension with Patchloom CLI 0.41.1 ([#362](https://github.com/patchloom/patchloom-vscode/issues/362)) ([9e33788](https://github.com/patchloom/patchloom-vscode/commit/9e33788ea34c3d8e40acddbc8e956a41c2f7c6c2))
+
+
+### Bug Fixes
+
+* keep batch misses and scratch files inside the workspace ([#364](https://github.com/patchloom/patchloom-vscode/issues/364)) ([feddad0](https://github.com/patchloom/patchloom-vscode/commit/feddad0aff53067d23b7216d1e33f5190ff9fcd8))
+
 ## [0.12.0](https://github.com/patchloom/patchloom-vscode/compare/patchloom-v0.11.1...patchloom-v0.12.0) (2026-12-20)
 
 
