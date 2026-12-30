@@ -8,7 +8,8 @@ import {
   formatBatchApplyCompletion,
   batchPlanMatchesDryRun,
   isEmptyBatchPlan,
-  parseBatchOperationCount
+  parseBatchOperationCount,
+  writePlanToStdin
 } from "../../src/commands/batchApply.js";
 
 function exampleLines(): string[] {
@@ -251,6 +252,68 @@ test("formatBatchApplyCompletion does not warn when doc.delete removes a key", (
   const completion = formatBatchApplyCompletion(stdout, 1);
   assert.equal(completion.warning, false);
   assert.equal(completion.message, "Batch apply completed: 1 file(s) changed.");
+});
+
+test("writePlanToStdin ignores a synchronous stdin error", () => {
+  const listeners: Array<(error: Error) => void> = [];
+  const stdin = {
+    on(event: "error", listener: (error: Error) => void): void {
+      if (event === "error") {
+        listeners.push(listener);
+      }
+    },
+    write(): void {
+      const error = new Error("write EPIPE");
+      if (listeners.length === 0) {
+        throw error;
+      }
+      for (const listener of listeners) {
+        listener(error);
+      }
+    },
+    end(): void {}
+  };
+  assert.doesNotThrow(() => writePlanToStdin(stdin, "replace a.txt \"old\" \"new\"\n"));
+});
+
+test("formatBatchApplyCompletion warns when a refusal has no path", () => {
+  const stdout = JSON.stringify({
+    files_changed: 1,
+    match_count: 1,
+    refused: [{ reason: "no_matches" }]
+  });
+  const completion = formatBatchApplyCompletion(stdout, 1);
+  assert.equal(completion.warning, true);
+  assert.equal(
+    completion.message,
+    "Batch apply: 1 file(s) changed. 1 operation(s) were not applied: (no path) (no matches)."
+  );
+});
+
+test("formatBatchApplyCompletion warns when refused is present without files_changed", () => {
+  const stdout = JSON.stringify({
+    applied: false,
+    refused: [{ path: "only.txt", reason: "no_matches" }]
+  });
+  const completion = formatBatchApplyCompletion(stdout, 1);
+  assert.equal(completion.warning, true);
+  assert.equal(
+    completion.message,
+    "Batch apply: no files changed. 1 operation(s) were not applied: only.txt (no matches)."
+  );
+});
+
+test("formatBatchApplyCompletion warns when an unchanged mutation has no path", () => {
+  const stdout = JSON.stringify({
+    files_changed: 0,
+    mutations: [{ op: "doc.delete", changed: false, removed: 0 }]
+  });
+  const completion = formatBatchApplyCompletion(stdout, 1);
+  assert.equal(completion.warning, true);
+  assert.equal(
+    completion.message,
+    "Batch apply: no files changed. 1 operation(s) were not applied: (no path) (doc.delete changed nothing)."
+  );
 });
 
 test("formatBatchApplyCompletion names a same-file miss that stayed refused", () => {

@@ -57,6 +57,7 @@ import {
   isStructuredDocumentPath,
   isPathInsideWorkspace,
   isRealPathInsideWorkspace,
+  mkdirInsideWorkspace,
   stageExternalPatchInWorkspace,
   formatUndoFailureMessage,
   presentPatchMergeOutcome,
@@ -554,6 +555,40 @@ test("isPathInsideWorkspace is true only for paths under the workspace", () => {
   assert.equal(isPathInsideWorkspace("/workspace/demo", "/tmp/outside.patch"), false);
   assert.equal(isPathInsideWorkspace("/workspace/demo", "/workspace/demo/..changes.patch"), true);
   assert.equal(isPathInsideWorkspace("/workspace/demo", "/workspace/other/fix.patch"), false);
+  assert.equal(isPathInsideWorkspace("/workspace/demo", "/workspace/demo-evil/file.txt"), false);
+});
+
+test("mkdirInsideWorkspace refuses a scratch dir reached through an outside symlink", async (t) => {
+  const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "patchloom-scratch-"));
+  const outside = await fs.mkdtemp(path.join(os.tmpdir(), "patchloom-scratch-out-"));
+  const link = path.join(workspace, ".patchloom");
+  const scratch = path.join(link, "qa-patch-test");
+  try {
+    try {
+      await fs.symlink(outside, link, "dir");
+    } catch {
+      t.skip("fs.symlink is not available on this platform");
+      return;
+    }
+    await assert.rejects(
+      () => mkdirInsideWorkspace(workspace, scratch),
+      { message: "File path must stay inside the current workspace folder. Use a path under this folder (for example src/app.ts), or open the folder that owns the file." }
+    );
+    await assert.rejects(fs.access(path.join(outside, "qa-patch-test")));
+  } finally {
+    await fs.rm(workspace, { recursive: true, force: true });
+    await fs.rm(outside, { recursive: true, force: true });
+  }
+});
+
+test("isPathInsideWorkspace accepts a file when the workspace is the drive root", () => {
+  const root = path.parse(process.cwd()).root;
+  assert.equal(isPathInsideWorkspace(root, path.join(root, "src", "app.ts")), true);
+  assert.equal(isPathInsideWorkspace(root, root), true);
+  if (process.platform === "win32") {
+    const otherDrive = root.toLowerCase().startsWith("c:") ? "D:\\outside.txt" : "C:\\outside.txt";
+    assert.equal(isPathInsideWorkspace(root, otherDrive), false);
+  }
 });
 
 test("resolveWorkspaceRelativePath allows a filename that starts with ..", () => {

@@ -10,7 +10,9 @@ automatically. The extension handles download, checksum verification,
 and installation from GitHub Releases.
 
 To upgrade later, run **Patchloom: Update Patchloom** (managed install
-only). That path always pulls the latest GitHub release.
+only). If that binary is already the latest GitHub release, the
+command says so and stops. If a newer release exists, choose Install
+to download it.
 
 ## Scoop (preferred Windows PATH install)
 

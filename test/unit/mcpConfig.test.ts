@@ -13,6 +13,7 @@ import {
   mcpKindsAfterSecondServerWarning,
   McpConfigureError,
   patchloomEntryIsCurrent,
+  readMcpConfigText,
   readPatchloomMcpCommand,
   resolveMcpTargets
 } from "../../src/mcp/config.js";
@@ -750,6 +751,19 @@ test("configureMcpTargets rewrites a stale workspace command and keeps a windsur
       readPatchloomMcpCommand("vscode-workspace", await fs.readFile(filePath, "utf8")),
       "patchloom"
     );
+  });
+});
+
+test("readMcpConfigText returns undefined when the file is missing", async () => {
+  await withTempDir(async (dir) => {
+    const missing = path.join(dir, "absent-mcp.json");
+    assert.equal(await readMcpConfigText(missing), undefined);
+  });
+});
+
+test("readMcpConfigText throws when the path is a directory", async () => {
+  await withTempDir(async (dir) => {
+    await assert.rejects(readMcpConfigText(dir));
   });
 });
 
